@@ -224,6 +224,62 @@
     position: absolute; top: 6px; right: 8px; background: none; border: none; color: #9aa3c7;
     font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 6px; font-family: inherit;
   }
+
+  /* ===== 今日のおみくじ ===== */
+  .om-lead { font-size: 15px; color: #cfd3e8; margin-bottom: 12px; }
+  .om-stage { text-align: center; margin: 6px 0 4px; }
+  .om-tube-wrap { position: relative; height: 210px; display: flex; justify-content: center; align-items: flex-end; }
+  .om-tube {
+    position: relative; z-index: 2; width: 92px; height: 128px;
+    border-radius: 12px 12px 16px 16px;
+    background: linear-gradient(90deg, #3d2a18, #6b4a2c 30%, #7d5836 50%, #6b4a2c 70%, #3d2a18);
+    border: 1px solid #a07c46;
+    box-shadow: inset 0 10px 0 rgba(224,188,92,.85), inset 0 -10px 0 rgba(224,188,92,.85), 0 6px 14px rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center;
+    transform-origin: 50% 90%;
+  }
+  .om-tube span { writing-mode: vertical-rl; color: #f0dfae; font-size: 17px; letter-spacing: .35em; font-weight: 700; }
+  .om-tube.shaking { animation: omshake .3s ease-in-out 4; }
+  @keyframes omshake { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+  .om-stick {
+    position: absolute; z-index: 1; bottom: 96px; left: 50%;
+    width: 22px; height: 118px; margin-left: -11px;
+    background: linear-gradient(90deg, #cdbb92, #f4ead0 45%, #cdbb92);
+    border-radius: 5px 5px 0 0; color: #8c2f26;
+    font-size: 12.5px; font-weight: 700; writing-mode: vertical-rl;
+    display: flex; align-items: center; justify-content: flex-start; padding-top: 7px;
+    transform: translateY(82px); transition: transform .55s ease;
+  }
+  .om-stick.out { transform: translateY(24px); }
+  .om-drawbtn {
+    margin-top: 14px; width: 100%; background: #e0bc5c; color: #1a1405; border: none;
+    border-radius: 10px; padding: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .om-drawbtn:disabled { opacity: .55; cursor: default; }
+  .om-hint { font-size: 13px; color: #9aa3c7; margin-top: 8px; min-height: 1.2em; }
+  .om-card {
+    background: #f5eeda; color: #2b2440; border-radius: 12px; max-width: 360px;
+    margin: 14px auto 4px; padding: 20px 18px 16px; text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35); border: 1px solid #d8c491;
+  }
+  .om-signline { font-size: 13px; color: #6d6248; }
+  .om-num { font-size: 15px; letter-spacing: .2em; color: #8c2f26; margin-top: 6px; }
+  .om-rank { font-size: 40px; font-weight: 700; color: #b03a2e; line-height: 1.25; letter-spacing: .1em; }
+  .om-poem { font-size: 16px; color: #3a3350; padding: 8px 2px 12px; border-bottom: 1px dashed #c9b586; }
+  .om-items { text-align: left; margin-top: 10px; }
+  .om-item { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #e7dcc0; font-size: 14px; }
+  .om-item:last-child { border-bottom: none; }
+  .om-iname { flex: 0 0 40px; font-weight: 700; color: #57492a; }
+  .om-mark { flex: 0 0 20px; text-align: center; font-size: 16px; font-weight: 700; }
+  .om-mark.g { color: #b03a2e; }
+  .om-mark.n { color: #7a6a20; }
+  .om-mark.b { color: #3f5f8a; }
+  .om-itext { flex: 1; color: #3a3350; }
+  .om-interp { margin-top: 12px; background: #efe5c8; border-radius: 10px; padding: 12px 13px; text-align: left; }
+  .om-ihead { font-weight: 700; color: #8c2f26; font-size: 15px; margin-bottom: 4px; }
+  .om-interp p { font-size: 14px; color: #3a3350; }
+  .om-lucky { text-align: left; font-size: 14px; margin-top: 8px; color: #3a3350; }
+  .om-done { text-align: center; font-size: 13px; color: #9aa3c7; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -246,6 +302,21 @@
 
   <h2 class="rankh" id="rankH">今日の12星座ランキング</h2>
   <div id="ranking"></div>
+
+  <h2 id="omikujiH">今日のおみくじ<span class="sub">1日1回</span></h2>
+  <div id="omikujiBox">
+    <p class="om-lead">星座占いが示す今日の流れに、神様からの「ひとこと助言」を添えるおみくじです。星座を選んで、筒を振ってみてください。</p>
+    <div class="signpick" id="omSignPick"></div>
+    <div class="om-stage" id="omStage">
+      <div class="om-tube-wrap">
+        <div class="om-stick" id="omStick"></div>
+        <div class="om-tube" id="omTube"><span>おみくじ</span></div>
+      </div>
+      <button type="button" class="om-drawbtn" id="omDrawBtn">筒を振って、おみくじを引く</button>
+      <p class="om-hint" id="omHint"></p>
+    </div>
+    <div id="omResult"></div>
+  </div>
 
   <h2 id="weekH">週間ランキング比較</h2>
   <div style="overflow-x:auto;">
@@ -1008,5 +1079,6 @@ renderAll();
   }
 })();
 </script>
+<script src="omikuji.js"></script>
 </body>
 </html>
