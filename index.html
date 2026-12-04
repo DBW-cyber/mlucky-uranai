@@ -189,6 +189,41 @@
   .langrow button { background: none; border: none; padding: 0; cursor: pointer; border-radius: 50%; line-height: 0; font-family: inherit; }
   .langrow img { width: 36px; height: 36px; border-radius: 50%; display: block; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
   .langrow button.sel img { box-shadow: 0 0 0 2px #e0bc5c, 0 3px 10px rgba(224,188,92,.45); }
+
+  /* ===== 2027年特集バナー ===== */
+  .nybanner {
+    display: block; text-decoration: none; margin: 14px 0 2px; padding: 13px 16px;
+    border-radius: 16px; border: 1px solid rgba(224,188,92,.55);
+    background: linear-gradient(180deg, #232a52, #171d38); text-align: center;
+  }
+  .nyb-title {
+    display: block; color: #e8c877; font-size: 19px; letter-spacing: .1em;
+    font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "Noto Serif JP", serif;
+    text-shadow: 0 0 18px rgba(224,188,92,.30);
+  }
+  .nyb-sub { display: block; color: #cfd3e8; font-size: 13px; margin-top: 2px; }
+
+  /* ===== ホーム画面追加カード ===== */
+  .installcard {
+    position: relative; margin-top: 26px; padding: 14px 40px 14px 16px;
+    border: 1px solid rgba(224,188,92,.5); border-radius: 14px;
+    background: linear-gradient(180deg, #1b2142, #171d38);
+  }
+  .ic-title {
+    font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "Noto Serif JP", serif;
+    color: #e8c877; font-size: 16px; letter-spacing: .06em; margin-bottom: 4px;
+  }
+  .ic-text, .ic-ios { font-size: 13px; color: #cfd3e8; }
+  .ic-ios { margin-top: 6px; }
+  .ic-ios svg { width: 15px; height: 15px; vertical-align: -2px; fill: #eec96e; }
+  .ic-btn {
+    margin-top: 10px; background: #e0bc5c; color: #1a1405; border: none; border-radius: 10px;
+    padding: 9px 16px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .ic-close {
+    position: absolute; top: 6px; right: 8px; background: none; border: none; color: #9aa3c7;
+    font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 6px; font-family: inherit;
+  }
 </style>
 </head>
 <body>
@@ -199,6 +234,11 @@
     <h1 id="h1Title">強運占い</h1>
     <div class="orn">✦</div>
   </header>
+
+  <a class="nybanner" href="year2027.html">
+    <span class="nyb-title">✦ 2027年の運勢 ✦</span>
+    <span class="nyb-sub">12星座の一年を、先に少しだけ覗いてみませんか</span>
+  </a>
 
   <h2 class="myh"><span id="myH">今日のあなたの運勢</span><span class="sub" id="todayLine"></span></h2>
   <div class="signpick" id="signPick"></div>
@@ -236,6 +276,14 @@
     </div>
     <div class="copy"><span id="contactLine">お問い合わせ：mlucky.ai.jp@gmail.com</span><br><span id="copyLine">© 2026 MLucky（エムラッキー）</span></div>
   </footer>
+
+  <div class="installcard" id="installCard" hidden>
+    <button type="button" class="ic-close" id="installClose" aria-label="閉じる">×</button>
+    <div class="ic-title">毎朝の運勢を、ホーム画面から</div>
+    <p class="ic-text">「強運占い」をホーム画面に追加すると、アプリのようにすぐ開けて、毎朝の運勢チェックが少し楽になります。</p>
+    <button type="button" class="ic-btn" id="installBtn" hidden>ホーム画面に追加</button>
+    <p class="ic-ios" id="installIos" hidden>追加のしかた：画面下の共有ボタン <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15.5 6h-2.3v7h-2.4V6H8.5L12 2.5ZM5 9.5v10.2c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V9.5h-2.4v10H7.4V9.5H5Z"/></svg> を押して、「ホーム画面に追加」を選んでください。</p>
+  </div>
 </div>
 <div id="flagRow"></div>
 <script src="astronomy.min.js"></script>
@@ -907,6 +955,58 @@ function renderAll(){
 document.getElementById('flagRow').innerHTML = flagRowHTML();
 bindFlags(renderAll);
 renderAll();
+</script>
+<script>
+// ===== ホーム画面追加カード＋Service Worker 登録 =====
+(function(){
+  var DISMISS_KEY = 'mlucky_install_dismissed_at';
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function dismissedRecently(){
+    try {
+      var t = parseInt(localStorage.getItem(DISMISS_KEY) || '0', 10);
+      return !!t && (Date.now() - t) < 30 * 24 * 60 * 60 * 1000;
+    } catch(e) { return false; }
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  if (isStandalone() || dismissedRecently()) return;
+  var card = document.getElementById('installCard');
+  var btn = document.getElementById('installBtn');
+  var iosNote = document.getElementById('installIos');
+  if (!card) return;
+  var deferredPrompt = null;
+  document.getElementById('installClose').addEventListener('click', function(){
+    card.hidden = true;
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch(e) {}
+  });
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.hidden = false;
+    card.hidden = false;
+  });
+  btn.addEventListener('click', function(){
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt = null;
+      card.hidden = true;
+    });
+  });
+  window.addEventListener('appinstalled', function(){ card.hidden = true; });
+  var ua = window.navigator.userAgent || '';
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|chrome|chromium|android/i.test(ua);
+  if (isIOS && isSafari) {
+    iosNote.hidden = false;
+    card.hidden = false;
+  }
+})();
 </script>
 </body>
 </html>
