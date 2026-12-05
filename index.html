@@ -227,6 +227,7 @@
 
   /* ===== 今日のおみくじ ===== */
   .om-lead { font-size: 15px; color: #cfd3e8; margin-bottom: 12px; }
+  .om-follow { text-align: center; font-size: 16px; font-weight: 700; color: #e0bc5c; margin: 2px 0 10px; min-height: 1.4em; }
   .om-stage { text-align: center; margin: 6px 0 4px; }
   .om-tube-wrap { position: relative; height: 210px; display: flex; justify-content: center; align-items: flex-end; }
   .om-tube {
@@ -302,8 +303,8 @@
 
   <h2 id="omikujiH">今日のおみくじ<span class="sub">1日1回</span></h2>
   <div id="omikujiBox">
-    <p class="om-lead">星座占いが示す今日の流れに、神様からの「ひとこと助言」を添えるおみくじです。星座を選んで、筒を振ってみてください。</p>
-    <div class="signpick" id="omSignPick"></div>
+    <p class="om-lead">星座占いが示す今日の流れに、神様からの「ひとこと助言」を添えるおみくじです。上で選んだ星座で、筒を振ってみてください。</p>
+    <p class="om-follow" id="omFollow"></p>
     <div class="om-stage" id="omStage">
       <div class="om-tube-wrap">
         <div class="om-stick" id="omStick"></div>
@@ -740,6 +741,7 @@ function renderPick(){
     try { localStorage.setItem(SIGN_KEY, String(i)); } catch(e) {}
     pickDiv.querySelectorAll('button').forEach((x, j) => x.classList.toggle('sel', j === i));
     renderMy();
+    if (window.OMIKUJI_FOLLOW) window.OMIKUJI_FOLLOW();
   });
   pickDiv.appendChild(b);
   });
