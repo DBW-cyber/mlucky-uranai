@@ -317,6 +317,7 @@
 
   <h2 class="rankh" id="rankH">今日の12星座ランキング</h2>
   <div id="ranking"></div>
+  <p class="note">広告：ラッキーアイテムのリンクは楽天アフィリエイトのリンクです。楽天市場の検索結果へ移動します。</p>
 
   <h2 id="weekH">週間ランキング比較</h2>
   <div style="overflow-x:auto;">
@@ -675,6 +676,12 @@ const todayStr = dateStrOf(now);
 const WD = ['日','月','火','水','木','金','土'];
 function renderTodayLine(){ document.getElementById('todayLine').textContent = fmtDate(now); }
 
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.12em"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>';
+function rakutenItemLink(item, color){
+  const t = encodeURIComponent('https://search.rakuten.co.jp/search/mall/' + item + ' ' + color + '/');
+  return 'https://hb.afl.rakuten.co.jp/ichiba/5a5aee84.b4194235.5a5aee8d.1fbcaae5/?pc=' + t + '&m=' + t;
+}
+
 function cardHTML(d){
   const s = SIGNS[d.idx];
   return '<div class="row">' +
@@ -692,7 +699,7 @@ function cardHTML(d){
         '<div class="dcell"><div class="k">' + U().health + '</div><div class="v">' + stars(d.health) + '</div></div>' +
       '</div>' +
       '<div class="lucky"><span class="dot" style="background:' + d.color[1] + '"></span>' + U().luckyColor + d.color[0] + '</div>' +
-      '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyItem + '<a class="itemlink" href="https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(d.item + ' ' + d.color[0] + ' ' + d.number) + '" target="_blank" rel="noopener">' + d.item + ' ↗</a></div>' +
+      '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyItem + '<a class="itemlink" href="' + rakutenItemLink(d.item, d.color[0]) + '" target="_blank" rel="noopener sponsored">' + d.item + ' ' + SEARCH_ICON + '</a></div>' +
       '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyNumber + d.number + '</div>' +
       '<div class="long">' + d.text + '</div>' +
     '</div>' +
