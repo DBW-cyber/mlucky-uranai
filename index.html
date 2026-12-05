@@ -703,9 +703,9 @@ function cardHTML(d){
         '<div class="dcell"><div class="k">' + U().work + '</div><div class="v">' + stars(d.work) + '</div></div>' +
         '<div class="dcell"><div class="k">' + U().health + '</div><div class="v">' + stars(d.health) + '</div></div>' +
       '</div>' +
-      '<div class="lucky"><span class="dot" style="background:' + d.color[1] + '"></span>' + U().luckyColor + '<a class="itemlink" href="' + rakutenKwLink(d.color[0]) + '" target="_blank" rel="noopener sponsored">' + d.color[0] + ' ' + SEARCH_ICON + '</a></div>' +
+      '<div class="lucky"><span class="dot" style="background:' + d.color[1] + '"></span>' + U().luckyColor + '<a class="itemlink" href="' + rakutenKwLink(d.color[0] + ' 幸運') + '" target="_blank" rel="noopener sponsored">' + d.color[0] + ' ' + SEARCH_ICON + '</a></div>' +
       '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyItem + '<a class="itemlink" href="' + rakutenItemLink(d.item, d.color[0]) + '" target="_blank" rel="noopener sponsored">' + d.item + ' ' + SEARCH_ICON + '</a></div>' +
-      '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyNumber + '<a class="itemlink" href="' + rakutenKwLink(String(d.number)) + '" target="_blank" rel="noopener sponsored">' + d.number + ' ' + SEARCH_ICON + '</a></div>' +
+      '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyNumber + '<a class="itemlink" href="' + rakutenKwLink(String(d.number) + ' 幸運') + '" target="_blank" rel="noopener sponsored">' + d.number + ' ' + SEARCH_ICON + '</a></div>' +
       '<div class="long">' + d.text + '</div>' +
     '</div>' +
     '<div class="chev"><svg viewBox="0 0 24 20" aria-hidden="true"><polyline points="4,3 12,10 20,3"/><polyline points="4,11 12,18 20,11"/></svg></div>';
