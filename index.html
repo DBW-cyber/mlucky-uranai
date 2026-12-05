@@ -317,7 +317,7 @@
 
   <h2 class="rankh" id="rankH">今日の12星座ランキング</h2>
   <div id="ranking"></div>
-  <p class="note">広告：ラッキーアイテムのリンクは楽天アフィリエイトのリンクです。楽天市場の検索結果へ移動します。</p>
+  <p class="note">広告：ラッキーカラー・ラッキーアイテム・ラッキーナンバーのリンクは楽天アフィリエイトのリンクです。楽天市場の検索結果へ移動します。</p>
 
   <h2 id="weekH">週間ランキング比較</h2>
   <div style="overflow-x:auto;">
@@ -681,6 +681,10 @@ function rakutenItemLink(item, color){
   const t = encodeURIComponent('https://search.rakuten.co.jp/search/mall/' + item + ' ' + color + '/');
   return 'https://hb.afl.rakuten.co.jp/ichiba/5a5aee84.b4194235.5a5aee8d.1fbcaae5/?pc=' + t + '&m=' + t;
 }
+function rakutenKwLink(kw){
+  const t = encodeURIComponent('https://search.rakuten.co.jp/search/mall/' + kw + '/');
+  return 'https://hb.afl.rakuten.co.jp/ichiba/5a5aee84.b4194235.5a5aee8d.1fbcaae5/?pc=' + t + '&m=' + t;
+}
 
 function cardHTML(d){
   const s = SIGNS[d.idx];
@@ -698,9 +702,9 @@ function cardHTML(d){
         '<div class="dcell"><div class="k">' + U().work + '</div><div class="v">' + stars(d.work) + '</div></div>' +
         '<div class="dcell"><div class="k">' + U().health + '</div><div class="v">' + stars(d.health) + '</div></div>' +
       '</div>' +
-      '<div class="lucky"><span class="dot" style="background:' + d.color[1] + '"></span>' + U().luckyColor + d.color[0] + '</div>' +
+      '<div class="lucky"><span class="dot" style="background:' + d.color[1] + '"></span>' + U().luckyColor + '<a class="itemlink" href="' + rakutenKwLink(d.color[0]) + '" target="_blank" rel="noopener sponsored">' + d.color[0] + ' ' + SEARCH_ICON + '</a></div>' +
       '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyItem + '<a class="itemlink" href="' + rakutenItemLink(d.item, d.color[0]) + '" target="_blank" rel="noopener sponsored">' + d.item + ' ' + SEARCH_ICON + '</a></div>' +
-      '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyNumber + d.number + '</div>' +
+      '<div class="lucky"><span class="dot" style="background:#e0bc5c"></span>' + U().luckyNumber + '<a class="itemlink" href="' + rakutenKwLink(String(d.number)) + '" target="_blank" rel="noopener sponsored">' + d.number + ' ' + SEARCH_ICON + '</a></div>' +
       '<div class="long">' + d.text + '</div>' +
     '</div>' +
     '<div class="chev"><svg viewBox="0 0 24 20" aria-hidden="true"><polyline points="4,3 12,10 20,3"/><polyline points="4,11 12,18 20,11"/></svg></div>';
