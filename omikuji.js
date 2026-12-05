@@ -115,7 +115,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = OM_API;
 /* ---------------- UI ---------------- */
 var OM_KEY = 'mlucky_omikuji';
 var SIGN_KEY = 'mlucky_uranai_sign';
-var omSign = null, omDrawing = false;
+var omSign = null, omDrawing = false, omDrawnToday = false;
 var el = {};
 
 function omLoad(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -151,26 +151,37 @@ function omShowResult(rec) {
   el.result.innerHTML = html;
 }
 
-function omPick(i) {
-  omSign = i;
-  var kids = el.pick.children;
-  for (var k = 0; k < kids.length; k++) kids[k].className = (k === i ? 'sel' : '');
-  omSave(SIGN_KEY, String(i));
-  /* 既存の「今日のあなたの運勢」ピッカーとも選択をそろえる */
+/* 星座は上の「今日のあなたの運勢」ピッカーの選択に追随する（おみくじ側に選択UIは置かない）。
+   今日すでに引いている場合は、その時の星座に固定する。 */
+function omCurrentSign() {
+  if (omDrawnToday) return omSign;
   try {
-    if (typeof mySign !== 'undefined') {
-      mySign = i;
-      if (typeof renderPick === 'function') renderPick();
-      if (typeof renderMy === 'function') renderMy();
-    }
+    if (typeof mySign !== 'undefined' && mySign !== null && mySign >= 0 && mySign <= 11) return mySign;
   } catch (e) {}
-  el.hint.textContent = '';
+  var sv = omLoad(SIGN_KEY);
+  if (sv !== null && sv !== '') { var p = parseInt(sv, 10); if (!isNaN(p) && p >= 0 && p <= 11) return p; }
+  return null;
 }
+
+function omRenderFollow() {
+  if (!el.follow) return;
+  if (omDrawnToday) { el.follow.textContent = ''; return; }
+  var s = omCurrentSign();
+  if (s === null) {
+    el.follow.textContent = 'まず上の「今日のあなたの運勢」で、あなたの星座を選んでください';
+  } else {
+    el.follow.textContent = SIGNS[s].sym + ' ' + omSignName(s) + ' のおみくじを引きます';
+  }
+}
+
+/* 上のピッカーで星座が変わったら呼ばれる（index.html 側から） */
+if (typeof window !== 'undefined') window.OMIKUJI_FOLLOW = function () { omRenderFollow(); };
 
 function omDraw() {
   if (omDrawing) return;
+  omSign = omCurrentSign();
   if (omSign === null || omSign === undefined) {
-    el.hint.textContent = 'まず星座を選んでください。';
+    el.hint.textContent = '上の「今日のあなたの運勢」で星座を選んでください。';
     return;
   }
   omDrawing = true;
@@ -187,15 +198,17 @@ function omDraw() {
     setTimeout(function () {
       el.btn.style.display = 'none';
       omShowResult(rec);
+      omDrawnToday = true;
+      omRenderFollow();
       omDrawing = false;
     }, 650);
   }, 1250);
 }
 
 function omInit() {
-  el.pick = document.getElementById('omSignPick');
-  if (!el.pick) return;
+  el.follow = document.getElementById('omFollow');
   el.tube = document.getElementById('omTube');
+  if (!el.tube) return;
   el.stick = document.getElementById('omStick');
   el.btn = document.getElementById('omDrawBtn');
   el.hint = document.getElementById('omHint');
@@ -208,30 +221,19 @@ function omInit() {
     typeof rec.num === 'number' && rec.num >= 1 && rec.num <= 50 &&
     typeof rec.sign === 'number' && rec.sign >= 0 && rec.sign <= 11;
 
-  /* 初期選択: 今日の記録 > 前回の星座（共有キー） > 過去の記録の星座 */
-  var sv = omLoad(SIGN_KEY);
-  if (sv !== null && sv !== '') { var p = parseInt(sv, 10); if (!isNaN(p) && p >= 0 && p <= 11) omSign = p; }
-  if (rec && typeof rec.sign === 'number' && rec.sign >= 0 && rec.sign <= 11) omSign = rec.sign;
-  if (recToday) omSign = rec.sign;
-
-  /* 星座チップ（既存ピッカーと同じ見た目） */
-  SIGNS.forEach(function (s, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = '<span class="psym">' + s.sym + '</span>' + omSignName(i);
-    if (i === omSign) b.className = 'sel';
-    b.addEventListener('click', function () { omPick(i); });
-    el.pick.appendChild(b);
-  });
-
-  el.btn.addEventListener('click', omDraw);
-
   if (recToday) {
+    omDrawnToday = true;
+    omSign = rec.sign;
     el.stick.textContent = '第' + rec.num + '番';
     el.stick.classList.add('out');
     el.btn.style.display = 'none';
     omShowResult(rec);
+  } else {
+    omSign = omCurrentSign();
   }
+  omRenderFollow();
+
+  el.btn.addEventListener('click', omDraw);
 }
 
 if (typeof document !== 'undefined' && document.getElementById) {
