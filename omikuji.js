@@ -121,6 +121,13 @@ var el = {};
 function omLoad(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function omSave(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
 
+var OM_AFL = 'https://hb.afl.rakuten.co.jp/ichiba/5a5aee84.b4194235.5a5aee8d.1fbcaae5/';
+var OM_SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-0.12em"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>';
+function omRakutenLink(kw) {
+  var t = encodeURIComponent('https://search.rakuten.co.jp/search/mall/' + kw + '/');
+  return OM_AFL + '?pc=' + t + '&m=' + t;
+}
+
 function omMarkClass(m) { return m === '◎' ? 'g' : (m === '○' ? 'n' : 'b'); }
 function omStarStr(n) { var s = ''; for (var i = 1; i <= 5; i++) s += (i <= n ? '★' : '☆'); return s; }
 
@@ -143,8 +150,9 @@ function omShowResult(rec) {
   html += '</div>' +
     '<div class="om-interp"><div class="om-ihead">' + it.head + '</div><p>' + it.body + '</p></div>';
   if (day) {
-    html += '<div class="om-lucky"><span class="dot" style="background:' + day.color[1] + '"></span>ラッキーカラー：' + day.color[0] + '</div>' +
-      '<div class="om-lucky"><span class="dot" style="background:#e0bc5c"></span>ラッキーアイテム：' + day.item + '</div>';
+    html += '<div class="om-lucky"><span class="dot" style="background:' + day.color[1] + '"></span>ラッキーカラー：<a class="itemlink" href="' + omRakutenLink(day.color[0] + ' 幸運') + '" target="_blank" rel="noopener sponsored">' + day.color[0] + ' ' + OM_SEARCH_ICON + '</a></div>' +
+      '<div class="om-lucky"><span class="dot" style="background:#e0bc5c"></span>ラッキーアイテム：<a class="itemlink" href="' + omRakutenLink(day.item + ' ' + day.color[0]) + '" target="_blank" rel="noopener sponsored">' + day.item + ' ' + OM_SEARCH_ICON + '</a></div>' +
+      '<div class="om-adnote">広告：楽天アフィリエイトのリンクです。楽天市場の検索結果へ移動します。</div>';
   }
   html += '</div>' +
     '<p class="om-done">今日のおみくじはこれでした。明日0時に、新しいおみくじが引けます。</p>';
