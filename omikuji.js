@@ -152,7 +152,7 @@ function omShowResult(rec) {
   if (day) {
     html += '<div class="om-lucky"><span class="dot" style="background:' + day.color[1] + '"></span>ラッキーカラー：<a class="itemlink" href="' + omRakutenLink(day.color[0] + ' 幸運') + '" target="_blank" rel="noopener sponsored">' + day.color[0] + ' ' + OM_SEARCH_ICON + '</a></div>' +
       '<div class="om-lucky"><span class="dot" style="background:#e0bc5c"></span>ラッキーアイテム：<a class="itemlink" href="' + omRakutenLink(day.item + ' ' + day.color[0]) + '" target="_blank" rel="noopener sponsored">' + day.item + ' ' + OM_SEARCH_ICON + '</a></div>' +
-      '<div class="om-adnote">広告：楽天アフィリエイトのリンクです。楽天市場の検索結果へ移動します。</div>';
+      '<div class="om-adnote">広告：楽天市場へのリンクです。</div>';
   }
   html += '</div>' +
     '<p class="om-done">今日のおみくじはこれでした。明日0時に、新しいおみくじが引けます。</p>';
